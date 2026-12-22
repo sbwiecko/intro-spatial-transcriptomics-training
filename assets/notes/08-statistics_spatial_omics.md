@@ -120,6 +120,22 @@ $$
   * **High–Low & Low–High (Spatial Outliers):** Focal single-cell expression spikes or dropouts discordant with their immediate microenvironment.
 * **Multiple Testing & Weight Sensitivity:** Because $I_i$ is tested at every cell or bin ($N \approx 20\text{k–}35\text{k}$), conditional permutation $p$-values must be adjusted via **Benjamini–Hochberg FDR** (`p.adjust(..., method = "BH")`). Furthermore, local $I_i$ magnitude and significance depend directly on $W$ (e.g., direct contiguity vs. 10-NN vs. wide physical radius), so neighborhood scale should match the biological hypothesis.
 
+### Bivariate Spatial Correlation: Lee's $L$
+
+Whereas Global and Local Moran's $I$ test a single feature against its neighbors, **Lee's $L$** (*Lee, 2001*) integrates Pearson correlation with spatial lag smoothing to measure whether *two continuous variables* $X$ and $Y$ (e.g., ligand–receptor pairs such as `AREG` and `EGFR`) co-vary across neighborhoods $W = (w_{ij})$:
+
+$$
+L_{XY} = \frac{n}{\sum_{i=1}^n \left(\sum_{j=1}^n w_{ij}\right)^2} \cdot \frac{\sum_{i=1}^n \left(\sum_{j=1}^n w_{ij}(x_j - \bar{x})\right) \left(\sum_{j=1}^n w_{ij}(y_j - \bar{y})\right)}{\sqrt{\sum_{i=1}^n (x_i - \bar{x})^2} \sqrt{\sum_{i=1}^n (y_i - \bar{y})^2}}
+$$
+
+Under **row-standardized weights** ($\sum_j w_{ij} = 1$, so $\sum_i (\sum_j w_{ij})^2 = n$), the prefactor cancels and **Global Lee's $L_{XY}$** reduces to the tissue-wide mean of **Local Lee's $L_i$** (`spdep::lee()`):
+
+$$
+L_i = \frac{n \left(\sum_{j=1}^n w_{ij}(x_j - \bar{x})\right) \left(\sum_{j=1}^n w_{ij}(y_j - \bar{y})\right)}{\sqrt{\sum_{k=1}^n (x_k - \bar{x})^2} \sqrt{\sum_{k=1}^n (y_k - \bar{y})^2}}, \qquad L_{XY} = \frac{1}{n} \sum_{i=1}^n L_i
+$$
+
+Unlike Besag's point-pattern $L(r) = \sqrt{K(r)/\pi}$ (which evaluates spatial clustering of discrete point events across physical radii $r$), Lee's $L$ is a lattice correlation metric ($L_{XY} \in [-1, 1]$) for continuous numerical marks—where positive values indicate local co-expression and negative values indicate spatial segregation.
+
 ---
 
 ## Statistical Models in Downstream Spatial Omics

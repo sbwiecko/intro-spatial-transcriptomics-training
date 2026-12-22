@@ -1,3 +1,7 @@
+# Ignore large/non-R directories so renv skips them during dependency discovery
+# (prevents slow R startup and VS Code Jupyter kernel timeouts).
 assets/
 data/
 output/
+notebooks/
+.git/
